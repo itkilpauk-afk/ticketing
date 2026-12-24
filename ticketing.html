@@ -1,0 +1,1801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BranchFlow IT — Yaal Fertility &amp; Women's Centre</title>
+  <!-- Load Tailwind CSS and Inter Font -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    // Configure Inter font family and Yaal Fertility & Women's Centre theme tokens
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            yaal: {
+              deep: '#0f5e63',
+              teal: '#138f8a',
+              gold: '#f5b800',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Prevent accidental horizontal scroll across desktop and mobile viewports */
+    html, body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Mobile Frame Mode: centers a 390px viewport frame cleanly without clipping */
+    .mobile-frame-active {
+      max-width: 390px !important;
+      margin-left: auto !important;
+      margin-right: auto !important;
+    }
+
+    .mobile-frame-active .desktop-grid-split {
+      grid-template-columns: minmax(0, 1fr) !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-100 via-teal-50/40 to-slate-200 text-slate-900 antialiased selection:bg-teal-100 selection:text-teal-950 overflow-x-hidden">
+
+  <!-- Toast Banner Container (Custom UI notifications in place of alert/confirm) -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <!-- Top Utility Bar -->
+  <div class="sticky top-0 z-30 bg-slate-900 text-white border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2.5 text-xs">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="px-2.5 py-0.5 rounded-full bg-teal-500/20 border border-teal-400/30 text-teal-200 font-bold shrink-0">
+          BranchFlow IT
+        </span>
+        <span class="text-slate-300 truncate">
+          Yaal Fertility &amp; Women&apos;s Centre • <span id="topbar-domain" class="font-mono text-amber-300">yaalhealth.com</span>
+        </span>
+        <span id="topbar-cloud-badge" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700 shrink-0">
+          Local Storage
+        </span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="desktop-view-btn" type="button"
+          class="px-2.5 py-1.5 rounded-lg bg-white text-slate-900 font-semibold transition cursor-pointer">
+          Desktop View
+        </button>
+        <button id="mobile-view-btn" type="button"
+          class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold border border-slate-700 transition cursor-pointer">
+          Mobile Frame
+        </button>
+        <button id="open-cloud-modal-btn" type="button"
+          class="px-3 py-1.5 rounded-lg bg-[#0f5e63] hover:bg-[#138f8a] text-white font-semibold transition cursor-pointer">
+          Cloud DB Setup
+        </button>
+        <button id="topbar-signout-btn" type="button"
+          class="hidden px-3 py-1.5 rounded-lg bg-rose-600/90 hover:bg-rose-600 text-white font-semibold transition cursor-pointer">
+          Sign Out
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shared Compact #0f5e63 Top Banner Template -->
+  <template id="yaal-banner-template">
+    <header class="relative w-full max-w-full bg-[#0f5e63] border-b border-teal-950/20 overflow-hidden">
+      <!-- Primary Banner Image: compressed height, full container width, object-cover -->
+      <img
+        data-banner-img
+        src="./yaal%20banner_3.jpg"
+        alt="Yaal Fertility & Women's Centre — Multi-Branch IT Support & Gadget Desk Portal"
+        class="w-full max-w-full h-20 sm:h-24 md:h-28 object-cover object-center block"
+      />
+
+      <!-- Clean Yaal Fertility & Women's Centre Header Fallback + Local Banner Selector -->
+      <div
+        data-banner-fallback
+        class="hidden relative w-full max-w-full bg-[#0f5e63] text-white px-4 sm:px-6 py-3 sm:py-3.5 pr-28 sm:pr-32 overflow-hidden"
+      >
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <svg viewBox="0 0 190 78" class="h-8 sm:h-9 w-auto block shrink-0" role="img" aria-label="Yaal Logo">
+              <circle cx="18" cy="14" r="6.5" fill="#f5b800" />
+              <path d="M12 24 C11 37, 17 44, 30 47 C34 48, 35 43, 31 40 C23 38, 20 33, 20 24 C20 20, 12 20, 12 24 Z" fill="#f5b800" />
+              <circle cx="52" cy="10" r="8.5" fill="#f5b800" />
+              <path d="M47.5 23 C47.5 19.5, 56.5 19.5, 56.5 23 L56.5 39 L67.5 24 C70 21, 75.5 25, 72.5 29.5 L56.5 52 L56.5 69 C56.5 73.5, 47.5 73.5, 47.5 69 L47.5 52 L35 34 C32.5 30.5, 38.5 26, 41.5 30.5 L47.5 39 Z" fill="#ffffff" />
+              <path d="M97 36 C86 36, 79 44, 79 55 C79 66, 86 74, 96 74 C101.5 74, 105 71.5, 107 68.5 L107 71 C107 74, 113.5 74, 113.5 70.5 L113.5 39 C113.5 36, 107 36, 107 39 L107 41.5 C104.5 38, 101 36, 97 36 Z M97 42.5 C102.5 42.5, 107 47, 107 55 C107 62.5, 102.5 67, 97 67 C91 67, 86.5 62.5, 86.5 55 C86.5 47, 91 42.5, 97 42.5 Z" fill="#ffffff" />
+              <path d="M138 36 C127 36, 120 44, 120 55 C120 66, 127 74, 137 74 C142.5 74, 146 71.5, 148 68.5 L148 71 C148 74, 154.5 74, 154.5 70.5 L154.5 39 C154.5 36, 148 36, 148 39 L148 41.5 C145.5 38, 142 36, 138 36 Z M138 42.5 C143.5 42.5, 148 47, 148 55 C148 62.5, 143.5 67, 138 67 C132 67, 127.5 62.5, 127.5 55 C127.5 47, 132 42.5, 138 42.5 Z" fill="#ffffff" />
+              <path d="M167 16 C167 12.5, 174 12.5, 174 16 L174 70.5 C174 74, 167 74, 167 70.5 Z" fill="#ffffff" />
+            </svg>
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-[#f5b800] truncate">Fertility &amp; Women&apos;s Centre</div>
+              <div class="text-[11px] sm:text-xs text-white/90 truncate">Multi-Branch IT Support &amp; Gadget Desk</div>
+            </div>
+          </div>
+
+          <label class="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-[11px] font-semibold text-teal-50 shrink-0 transition">
+            <span>Select Banner File</span>
+            <input data-banner-file type="file" accept="image/*" class="sr-only" />
+          </label>
+        </div>
+
+        <div class="absolute bottom-1.5 right-3 text-[9px] leading-tight text-right text-white/85 pointer-events-none select-none">
+          <div class="text-[7px] text-white/70">powered by</div>
+          <div class="font-semibold tracking-tight">yaal it team</div>
+        </div>
+      </div>
+    </header>
+  </template>
+
+  <!-- ========================================================= -->
+  <!-- 1. CLEAN SIGN-IN SCREEN (Full max-w-5xl scale)            -->
+  <!-- ========================================================= -->
+  <div id="login-view" class="py-6 px-3 sm:px-6 flex justify-center">
+    <div id="login-stage" class="relative w-full max-w-5xl bg-white rounded-2xl shadow-xl border border-slate-200/90 overflow-hidden pb-10 transition-all duration-200">
+      <div id="login-banner-mount"></div>
+
+      <div class="desktop-grid-split grid grid-cols-1 md:grid-cols-12">
+        <!-- Left Brand & Access Summary -->
+        <div class="md:col-span-5 bg-slate-900 text-white p-6 sm:p-7 flex flex-col justify-between space-y-6">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-teal-500/20 border border-teal-400/30 text-teal-200 text-[11px] font-semibold">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              Branch &amp; Role Segregated
+            </span>
+            <h1 class="mt-3 text-xl sm:text-2xl font-bold tracking-tight">BranchFlow IT</h1>
+            <p class="mt-2 text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Sign in with your Yaal Fertility &amp; Women&apos;s Centre credentials. Branch users are locked strictly to their assigned branch workspace.
+            </p>
+          </div>
+
+          <div class="pt-4 border-t border-slate-800 flex items-center justify-between gap-2 text-xs">
+            <span id="login-cloud-label" class="text-[11px] text-slate-400 truncate">Cloud DB: Local Storage</span>
+            <button id="login-cloud-btn" type="button"
+              class="px-3.5 py-1.5 rounded-xl bg-[#0f5e63] hover:bg-[#138f8a] text-white font-semibold transition shrink-0 cursor-pointer">
+              Cloud DB Setup
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Sign-In Form -->
+        <div class="md:col-span-7 p-6 sm:p-8 flex flex-col justify-center">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900">Sign In</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Enter your username or work email, company domain, and password.</p>
+          </div>
+
+          <form id="portal-login-form" class="mt-5 space-y-4">
+            <div>
+              <label for="login-identifier" class="block text-xs font-semibold text-slate-700 mb-1">
+                Username or Work Email
+              </label>
+              <input id="login-identifier" type="text" required autocomplete="username"
+                placeholder="e.g., centrehead.kilpauk@yaalhealth.com or Usha arun"
+                class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:border-[#0f5e63] focus:ring-2 focus:ring-[#0f5e63]/20 outline-none" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label for="login-domain" class="block text-xs font-semibold text-slate-700 mb-1">
+                  Company Domain
+                </label>
+                <input id="login-domain" type="text" required value="yaalhealth.com"
+                  class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 focus:border-[#0f5e63] focus:ring-2 focus:ring-[#0f5e63]/20 outline-none" />
+              </div>
+
+              <div>
+                <label for="login-password" class="block text-xs font-semibold text-slate-700 mb-1">
+                  Password
+                </label>
+                <input id="login-password" type="password" required autocomplete="current-password"
+                  placeholder="Enter password"
+                  class="w-full px-3.5 py-2.5 text-sm font-mono rounded-xl border border-slate-300 focus:border-[#0f5e63] focus:ring-2 focus:ring-[#0f5e63]/20 outline-none" />
+              </div>
+            </div>
+
+            <p id="login-error" class="hidden text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5"></p>
+
+            <button type="submit"
+              class="w-full py-2.5 px-4 text-sm font-semibold rounded-xl bg-[#0f5e63] hover:bg-[#138f8a] text-white transition shadow-xs cursor-pointer">
+              Sign In to Branch Portal
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Bottom-Right Corner Attribution -->
+      <div class="absolute bottom-2.5 right-4 text-[10px] font-medium text-slate-400 pointer-events-none select-none">
+        powered by yaal it team
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 2. AUTHENTICATED WORKSPACE SCREEN (Full max-w-7xl scale)  -->
+  <!-- ========================================================= -->
+  <div id="workspace-view" class="hidden py-6 px-3 sm:px-6 flex justify-center">
+    <div id="workspace-stage" class="relative w-full max-w-7xl bg-white rounded-2xl shadow-xl border border-slate-200/90 overflow-hidden pb-10 transition-all duration-200">
+      <div id="workspace-banner-mount"></div>
+
+      <!-- Authenticated Identity & Actions Strip -->
+      <div class="bg-slate-50/90 border-b border-slate-200 px-4 sm:px-6 lg:px-8 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 flex-1 text-xs">
+          <div>
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Signed-In User</div>
+            <div id="ws-user-name" class="mt-0.5 text-sm font-bold text-slate-900"></div>
+            <div id="ws-user-email" class="font-mono text-[11px] text-slate-500 truncate"></div>
+          </div>
+          <div>
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Assigned Branch Scope</div>
+            <div id="ws-branch-scope" class="mt-0.5 text-sm font-bold text-[#0f5e63]"></div>
+            <div id="ws-branch-detail" class="text-[11px] text-slate-500 truncate"></div>
+          </div>
+          <div>
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Access Role</div>
+            <div id="ws-user-role" class="mt-0.5 text-sm font-bold text-slate-800"></div>
+            <div id="ws-domain-label" class="font-mono text-[11px] text-slate-500 truncate"></div>
+          </div>
+          <div>
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Next Ticket ID</div>
+            <div id="ws-next-ticket-id" class="mt-0.5 text-sm font-mono font-bold text-slate-900"></div>
+            <div id="ws-sync-status" class="text-[11px] text-slate-500 truncate"></div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <!-- Available to ALL signed-in users (branch, admin, it) -->
+          <button id="change-password-btn" type="button"
+            class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-800 transition cursor-pointer">
+            Change Password
+          </button>
+          <!-- Available only to Admin & IT users; hidden for Branch Users -->
+          <button id="ws-manage-btn" type="button"
+            class="hidden px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold transition cursor-pointer">
+            + Add Branch / User
+          </button>
+          <button id="export-csv-btn" type="button"
+            class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition cursor-pointer">
+            Export CSV
+          </button>
+          <button id="ws-signout-btn" type="button"
+            class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition cursor-pointer">
+            Sign Out
+          </button>
+        </div>
+      </div>
+
+      <div class="p-4 sm:p-6 lg:p-8 space-y-6">
+        <!-- KPI Cards -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/80">
+            <div class="text-xs font-semibold text-amber-800">Open Tickets</div>
+            <div id="kpi-open" class="mt-1 text-2xl font-bold text-slate-900">0</div>
+            <div class="text-[11px] text-amber-700/80 mt-0.5">Awaiting action</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200/80">
+            <div class="text-xs font-semibold text-indigo-800">Clarification</div>
+            <div id="kpi-clarify" class="mt-1 text-2xl font-bold text-slate-900">0</div>
+            <div class="text-[11px] text-indigo-700/80 mt-0.5">In progress / notes</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-purple-50/70 border border-purple-200/80">
+            <div class="text-xs font-semibold text-purple-800">Gadget Requests</div>
+            <div id="kpi-gadgets" class="mt-1 text-2xl font-bold text-slate-900">0</div>
+            <div class="text-[11px] text-purple-700/80 mt-0.5">Hardware &amp; items</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200/80">
+            <div class="text-xs font-semibold text-emerald-800">Resolved</div>
+            <div id="kpi-resolved" class="mt-1 text-2xl font-bold text-slate-900">0</div>
+            <div class="text-[11px] text-emerald-700/80 mt-0.5">Completed items</div>
+          </div>
+        </section>
+
+        <!-- Ticket/Gadget Desk Split -->
+        <div class="desktop-grid-split grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Raise Form -->
+          <section class="lg:col-span-5 bg-slate-50/80 rounded-2xl border border-slate-200/90 p-5 space-y-4">
+            <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-200/80">
+              <div>
+                <h2 class="text-base font-bold text-slate-900">Raise Ticket or Gadget</h2>
+                <p class="text-xs text-slate-500 mt-0.5">
+                  Scoped to <span id="form-branch-label" class="font-semibold text-[#0f5e63]"></span>
+                </p>
+              </div>
+              <span id="form-next-id-badge" class="px-2.5 py-1 rounded-lg bg-teal-50 border border-teal-200 font-mono text-xs font-bold text-[#0f5e63]"></span>
+            </div>
+
+            <form id="raise-ticket-form" class="space-y-3.5">
+              <div id="it-branch-override-wrap" class="hidden">
+                <label for="raise-branch-select" class="block text-xs font-semibold text-slate-700 mb-1">Target Branch (Admin / IT)</label>
+                <select id="raise-branch-select"
+                  class="w-full px-3 py-2 text-sm bg-white rounded-xl border border-slate-300 focus:border-[#0f5e63] outline-none"></select>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="req-type" class="block text-xs font-semibold text-slate-700 mb-1">Request Type</label>
+                  <select id="req-type" required
+                    class="w-full px-3 py-2 text-sm bg-white rounded-xl border border-slate-300 focus:border-[#0f5e63] outline-none">
+                    <option value="IT Issue">IT Issue</option>
+                    <option value="Gadget Request">Gadget Request</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="req-category" class="block text-xs font-semibold text-slate-700 mb-1">Category / Gadget</label>
+                  <select id="req-category" required
+                    class="w-full px-3 py-2 text-sm bg-white rounded-xl border border-slate-300 focus:border-[#0f5e63] outline-none">
+                    <option value="Network / Wi-Fi">Network / Wi-Fi</option>
+                    <option value="Printer / Scanner">Printer / Scanner</option>
+                    <option value="Desktop / Laptop">Desktop / Laptop</option>
+                    <option value="Barcode Scanner">Barcode Scanner</option>
+                    <option value="Keyboard / Mouse">Keyboard / Mouse</option>
+                    <option value="Software / Login">Software / Login</option>
+                    <option value="Other Gadget">Other Gadget</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="req-qty" class="block text-xs font-semibold text-slate-700 mb-1">Quantity</label>
+                  <input id="req-qty" type="number" min="1" max="100" value="1" required
+                    class="w-full px-3 py-2 text-sm bg-white rounded-xl border border-slate-300 focus:border-[#0f5e63] outline-none" />
+                </div>
+                <div>
+                  <label for="req-priority" class="block text-xs font-semibold text-slate-700 mb-1">Urgency</label>
+                  <select id="req-priority"
+                    class="w-full px-3 py-2 text-sm bg-white rounded-xl border border-slate-300 focus:border-[#0f5e63] outline-none">
+                    <option value="Low">Low</option>
+                    <option value="Medium" selected>Medium</option>
+                    <option value="High">High</option>
+                    <option value="Urgent">Urgent</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label for="req-subject" class="block text-xs font-semibold text-slate-700 mb-1">Subject</label>
+                <input id="req-subject" type="text" required placeholder="e.g., Front desk printer offline or 2x Barcode scanners needed"
+                  class="w-full px-3.5 py-2 text-sm bg-white rounded-xl border border-slate-300 focus:border-[#0f5e63] outline-none" />
+              </div>
+
+              <div>
+                <label for="req-desc" class="block text-xs font-semibold text-slate-700 mb-1">Issue Details / Gadget Specs</label>
+                <textarea id="req-desc" rows="3" required placeholder="Describe room/counter location, error details, or gadget specs..."
+                  class="w-full px-3.5 py-2 text-sm bg-white rounded-xl border border-slate-300 focus:border-[#0f5e63] outline-none"></textarea>
+              </div>
+
+              <button type="submit"
+                class="w-full py-2.5 px-4 text-xs sm:text-sm font-semibold rounded-xl bg-[#0f5e63] hover:bg-[#138f8a] text-white transition shadow-xs cursor-pointer">
+                Submit Ticket
+              </button>
+            </form>
+          </section>
+
+          <!-- Filterable Tickets & Gadgets List -->
+          <section class="lg:col-span-7 space-y-3.5">
+            <div class="bg-slate-50/80 p-3.5 rounded-2xl border border-slate-200/80 flex flex-col sm:flex-row gap-2.5">
+              <input id="ticket-search" type="search" placeholder="Search ticket ID, subject, branch, or note..."
+                class="flex-1 px-3.5 py-2 text-sm bg-white rounded-xl border border-slate-200 focus:border-[#0f5e63] outline-none" />
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                <select id="ticket-branch-filter"
+                  class="hidden px-3 py-2 text-xs font-semibold rounded-xl border border-slate-200 bg-white text-slate-700 outline-none">
+                  <option value="ALL">All Branches</option>
+                </select>
+                <select id="ticket-type-filter"
+                  class="px-3 py-2 text-xs font-semibold rounded-xl border border-slate-200 bg-white text-slate-700 outline-none">
+                  <option value="ALL">All Types</option>
+                  <option value="IT Issue">IT Issue</option>
+                  <option value="Gadget Request">Gadget Request</option>
+                </select>
+                <select id="ticket-status-filter"
+                  class="px-3 py-2 text-xs font-semibold rounded-xl border border-slate-200 bg-white text-slate-700 outline-none">
+                  <option value="ALL">All Statuses</option>
+                  <option value="Open">Open</option>
+                  <option value="Clarification">Clarification</option>
+                  <option value="Resolved">Resolved</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="tickets-list" class="space-y-3"></div>
+            <div id="tickets-empty-state" class="hidden p-8 rounded-2xl border border-dashed border-slate-300 text-center text-xs text-slate-500 bg-white">
+              No tickets or gadget requests match your current filter.
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- Bottom-Right Corner Attribution -->
+      <div class="absolute bottom-2.5 right-4 text-[10px] font-medium text-slate-400 pointer-events-none select-none">
+        powered by yaal it team
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 3. CHANGE PASSWORD MODAL (All Signed-In Users)            -->
+  <!-- ========================================================= -->
+  <div id="change-password-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full my-8 overflow-hidden">
+      <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Change My Password</h3>
+          <p id="cp-account-subtitle" class="text-xs text-slate-500">Update your password (minimum 6 characters).</p>
+        </div>
+        <button id="close-cp-modal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <form id="change-password-form" class="p-6 space-y-3.5">
+        <div>
+          <label for="cp-current-pw" class="block text-xs font-semibold text-slate-700 mb-1">Current Password *</label>
+          <input id="cp-current-pw" type="password" required autocomplete="current-password" placeholder="Enter current password"
+            class="w-full px-3.5 py-2 text-sm font-mono rounded-xl border border-slate-300 focus:border-[#0f5e63] outline-none" />
+        </div>
+        <div>
+          <label for="cp-new-pw" class="block text-xs font-semibold text-slate-700 mb-1">New Password (min 6 characters) *</label>
+          <input id="cp-new-pw" type="password" required minlength="6" autocomplete="new-password" placeholder="At least 6 characters"
+            class="w-full px-3.5 py-2 text-sm font-mono rounded-xl border border-slate-300 focus:border-[#0f5e63] outline-none" />
+        </div>
+        <div>
+          <label for="cp-confirm-pw" class="block text-xs font-semibold text-slate-700 mb-1">Confirm New Password *</label>
+          <input id="cp-confirm-pw" type="password" required minlength="6" autocomplete="new-password" placeholder="Re-enter new password"
+            class="w-full px-3.5 py-2 text-sm font-mono rounded-xl border border-slate-300 focus:border-[#0f5e63] outline-none" />
+        </div>
+
+        <p id="cp-error" class="hidden text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2"></p>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" id="cancel-cp-modal"
+            class="px-4 py-2 text-xs font-semibold rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 transition cursor-pointer">
+            Cancel
+          </button>
+          <button type="submit"
+            class="px-4 py-2 text-xs font-semibold rounded-xl bg-[#0f5e63] hover:bg-[#138f8a] text-white transition cursor-pointer">
+            Update Password
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 4. BRANCH & USER MANAGEMENT MODAL (Admin & IT Users Only) -->
+  <!-- ========================================================= -->
+  <div id="manage-drawer-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-2xl my-8 max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-3 shrink-0">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Branch &amp; User Provisioning</h3>
+          <p class="text-xs text-slate-500">Create branches and assign <span class="font-semibold text-slate-700">Branch User</span> (default <span class="font-mono text-[#0f5e63]">yaal123</span>), <span class="font-semibold text-purple-800">Admin User</span>, or <span class="font-semibold text-[#0f5e63]">IT User</span>.</p>
+        </div>
+        <button id="close-manage-modal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-6">
+        <form id="add-branch-form" class="p-4 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h4 class="text-sm font-bold text-slate-900">1. Add or Update Branch</h4>
+            <span class="text-[11px] font-mono text-[#0f5e63] font-semibold">Starts at 001</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="new-branch-code" class="block text-xs font-semibold text-slate-700 mb-1">Branch Code *</label>
+              <input id="new-branch-code" type="text" required minlength="2" maxlength="5" placeholder="e.g., ADY"
+                class="w-full px-3 py-2 text-sm font-mono uppercase bg-white rounded-xl border border-slate-300 focus:border-[#0f5e63] outline-none" />
+            </div>
+            <div>
+              <label for="new-branch-name" class="block text-xs font-semibold text-slate-700 mb-1">Branch Name *</label>
+              <input id="new-branch-name" type="text" required placeholder="e.g., Adyar"
+                class="w-full px-3 py-2 text-sm bg-white rounded-xl border border-slate-300 focus:border-[#0f5e63] outline-none" />
+            </div>
+            <div>
+              <label for="new-branch-location" class="block text-xs font-semibold text-slate-700 mb-1">Location *</label>
+              <input id="new-branch-location" type="text" required placeholder="e.g., Adyar, Chennai"
+                class="w-full px-3 py-2 text-sm bg-white rounded-xl border border-slate-300 focus:border-[#0f5e63] outline-none" />
+            </div>
+          </div>
+          <div class="flex justify-end">
+            <button type="submit"
+              class="px-4 py-2 rounded-xl bg-[#0f5e63] hover:bg-[#138f8a] text-white text-xs font-semibold transition cursor-pointer">
+              Save Branch
+            </button>
+          </div>
+        </form>
+
+        <form id="add-branch-user-form" class="p-4 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="text-sm font-bold text-slate-900">2. Create or Update User &amp; Role</h4>
+            <span class="text-[11px] text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full font-semibold">Branch Default: yaal123</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="new-user-name" class="block text-xs font-semibold text-slate-700 mb-1">Full Name *</label>
+              <input id="new-user-name" type="text" required placeholder="e.g., Divya Krishnan"
+                class="w-full px-3 py-2 text-sm bg-white rounded-xl border border-slate-300 focus:border-[#0f5e63] outline-none" />
+            </div>
+            <div>
+              <label for="new-user-identifier" class="block text-xs font-semibold text-slate-700 mb-1">Username or Work Email *</label>
+              <input id="new-user-identifier" type="text" required placeholder="e.g., centrehead.adyar@yaalhealth.com"
+                class="w-full px-3 py-2 text-sm bg-white rounded-xl border border-slate-300 focus:border-[#0f5e63] outline-none" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="new-user-role" class="block text-xs font-semibold text-slate-700 mb-1">User Role *</label>
+              <select id="new-user-role" required
+                class="w-full px-3 py-2 text-sm font-semibold bg-white rounded-xl border border-slate-300 focus:border-[#0f5e63] outline-none">
+                <option value="branch" selected>Branch User</option>
+                <option value="admin">Admin User</option>
+                <option value="it">IT User</option>
+              </select>
+            </div>
+            <div id="new-user-branch-field">
+              <label for="new-user-branch" class="block text-xs font-semibold text-slate-700 mb-1">Assigned Branch *</label>
+              <select id="new-user-branch" required
+                class="w-full px-3 py-2 text-sm bg-white rounded-xl border border-slate-300 focus:border-[#0f5e63] outline-none"></select>
+            </div>
+            <div>
+              <label for="new-user-password" class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+              <input id="new-user-password" type="text" placeholder="yaal123"
+                class="w-full px-3 py-2 text-sm font-mono bg-white rounded-xl border border-slate-300 focus:border-[#0f5e63] outline-none" />
+            </div>
+          </div>
+          <div class="flex justify-end">
+            <button type="submit"
+              class="px-4 py-2 rounded-xl bg-[#0f5e63] hover:bg-[#138f8a] text-white text-xs font-semibold transition cursor-pointer">
+              Save User &amp; Role
+            </button>
+          </div>
+        </form>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="p-3.5 rounded-2xl border border-slate-200 bg-white space-y-2">
+            <div class="text-xs font-bold text-slate-800">Branches (<span id="drawer-branch-count">0</span>)</div>
+            <div id="drawer-branches-list" class="divide-y divide-slate-100 text-xs"></div>
+          </div>
+          <div class="p-3.5 rounded-2xl border border-slate-200 bg-white space-y-2">
+            <div class="text-xs font-bold text-slate-800">Users (<span id="drawer-user-count">0</span>)</div>
+            <div id="drawer-users-list" class="divide-y divide-slate-100 text-xs"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 5. TICKET CLARIFICATION / RESOLUTION MODAL                -->
+  <!-- ========================================================= -->
+  <div id="ticket-action-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full my-8 overflow-hidden">
+      <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="action-ticket-id" class="px-2.5 py-1 rounded-lg bg-[#0f5e63] text-white font-mono text-xs font-bold shrink-0"></span>
+          <h3 id="action-ticket-subject" class="text-sm sm:text-base font-bold text-slate-900 truncate"></h3>
+        </div>
+        <button id="close-action-modal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <form id="ticket-action-form" class="p-6 space-y-4">
+        <p id="action-ticket-desc" class="text-xs sm:text-sm text-slate-600 bg-slate-50 p-3.5 rounded-xl border border-slate-200/70"></p>
+        <div id="action-notes-list" class="space-y-2 max-h-40 overflow-y-auto"></div>
+        <div>
+          <label for="action-status-select" class="block text-xs font-semibold text-slate-700 mb-1">Status</label>
+          <select id="action-status-select"
+            class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white outline-none">
+            <option value="Open">Open</option>
+            <option value="Clarification">Clarification</option>
+            <option value="Resolved">Resolved</option>
+          </select>
+        </div>
+        <div>
+          <label for="action-note-input" class="block text-xs font-semibold text-slate-700 mb-1">Clarification / Resolution Note</label>
+          <textarea id="action-note-input" rows="2" placeholder="Add clarification, device details, or resolution confirmation..."
+            class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:border-[#0f5e63] outline-none"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" id="cancel-action-modal"
+            class="px-4 py-2 text-xs font-semibold rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 transition cursor-pointer">
+            Cancel
+          </button>
+          <button type="submit"
+            class="px-4 py-2 text-xs font-semibold rounded-xl bg-[#0f5e63] hover:bg-[#138f8a] text-white transition cursor-pointer">
+            Save Update
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 6. CLOUD DB SETUP MODAL (Firebase Firestore + localStorage) -->
+  <!-- ========================================================= -->
+  <div id="cloud-db-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full my-8 overflow-hidden">
+      <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Cloud DB Setup (Firebase Firestore)</h3>
+          <p class="text-xs text-slate-500">Saved in localStorage and synced with Firestore when configured.</p>
+        </div>
+        <button id="close-cloud-db-modal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <form id="cloud-db-form" class="p-6 space-y-3.5">
+        <div>
+          <label for="cloud-json-input" class="block text-xs font-semibold text-slate-700 mb-1">Firebase Config JSON</label>
+          <textarea id="cloud-json-input" rows="3" placeholder='{"apiKey":"AIza...","authDomain":"...","projectId":"...","appId":"..."}'
+            class="w-full px-3 py-2 text-xs font-mono rounded-xl border border-slate-300 focus:border-[#0f5e63] outline-none"></textarea>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="cloud-project-input" class="block text-xs font-semibold text-slate-700 mb-1">Project ID</label>
+            <input id="cloud-project-input" type="text" placeholder="yaal-branchflow-prod"
+              class="w-full px-3 py-2 text-xs font-mono rounded-xl border border-slate-300 focus:border-[#0f5e63] outline-none" />
+          </div>
+          <div>
+            <label for="cloud-key-input" class="block text-xs font-semibold text-slate-700 mb-1">API Key</label>
+            <input id="cloud-key-input" type="text" placeholder="AIzaSy..."
+              class="w-full px-3 py-2 text-xs font-mono rounded-xl border border-slate-300 focus:border-[#0f5e63] outline-none" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="cloud-auth-domain-input" class="block text-xs font-semibold text-slate-700 mb-1">Auth Domain</label>
+            <input id="cloud-auth-domain-input" type="text" placeholder="project.firebaseapp.com"
+              class="w-full px-3 py-2 text-xs font-mono rounded-xl border border-slate-300 focus:border-[#0f5e63] outline-none" />
+          </div>
+          <div>
+            <label for="cloud-app-id-input" class="block text-xs font-semibold text-slate-700 mb-1">App ID</label>
+            <input id="cloud-app-id-input" type="text" placeholder="1:12345:web:abcde"
+              class="w-full px-3 py-2 text-xs font-mono rounded-xl border border-slate-300 focus:border-[#0f5e63] outline-none" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-100">
+          <button type="button" id="clear-cloud-db-btn"
+            class="px-3 py-2 text-xs font-semibold rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 transition cursor-pointer">
+            Clear Saved
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" id="cancel-cloud-db-btn"
+              class="px-4 py-2 text-xs font-semibold rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 transition cursor-pointer">
+              Close
+            </button>
+            <button type="submit"
+              class="px-4 py-2 text-xs font-semibold rounded-xl bg-[#0f5e63] hover:bg-[#138f8a] text-white transition cursor-pointer">
+              Save &amp; Sync
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Global Error & Promise Rejection Guards -->
+  <script>
+    window.addEventListener("error", (event) => {
+      console.warn("Handled page error:", event.message || event.error);
+    });
+    window.addEventListener("unhandledrejection", (event) => {
+      console.warn("Handled promise rejection:", event.reason);
+    });
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const LOCAL_STATE_KEY = "branchflow_yaalhealth_state_v1";
+    const LOCAL_CLOUD_KEY = "branchflow_yaalhealth_cloud_v1";
+    const FIRESTORE_APP_ID = typeof __app_id !== "undefined" && __app_id ? __app_id : "branchflow-yaalhealth";
+
+    let fsDb = null;
+    let fsConnected = false;
+
+    const DEFAULT_BRANCHES = [
+      { code: "KLP", name: "Kilpauk", location: "Kilpauk, Chennai", email: "centrehead.kilpauk@yaalhealth.com", counter: 1 },
+      { code: "PLK", name: "Pallikaranai", location: "Pallikaranai, Chennai", email: "centreheadpallikaranai@yaalhealth.com", counter: 1 },
+      { code: "TVM", name: "Thiruvanmiyur", location: "Thiruvanmiyur, Chennai", email: "centrehead.thiruvanmiyur@yaalhealth.com", counter: 1 },
+      { code: "MYL", name: "Mylapore", location: "Mylapore, Chennai", email: "centrehead.mylapore@yaalhealth.com", counter: 1 },
+      { code: "MDP", name: "Madipakkam", location: "Madipakkam, Chennai", email: "centrehead.madipakkam@yaalhealth.com", counter: 1 },
+    ];
+
+    const DEFAULT_USERS = [
+      { name: "manova", email: "it.kilpauk@yaalhealth.com", password: "!@#$%", role: "it", branchCode: "ALL" },
+      { name: "Usha arun", email: "centrehead.kilpauk@yaalhealth.com", password: "yaal123", role: "branch", branchCode: "KLP" },
+      { name: "Karthika", email: "centreheadpallikaranai@yaalhealth.com", password: "yaal123", role: "branch", branchCode: "PLK" },
+      { name: "Jenifer", email: "centrehead.thiruvanmiyur@yaalhealth.com", password: "yaal123", role: "branch", branchCode: "TVM" },
+      { name: "Jailani", email: "centrehead.mylapore@yaalhealth.com", password: "yaal123", role: "branch", branchCode: "MYL" },
+      { name: "Rupa dharashini", email: "centrehead.madipakkam@yaalhealth.com", password: "yaal123", role: "branch", branchCode: "MDP" },
+    ];
+
+    const DEFAULT_TICKETS = [
+      {
+        id: "KLP 001",
+        branchCode: "KLP",
+        branchName: "Kilpauk",
+        requestType: "IT Issue",
+        category: "Network / Wi-Fi",
+        quantity: 1,
+        priority: "High",
+        subject: "Reception billing PC Wi-Fi intermittent",
+        description: "Wi-Fi drops intermittently at Kilpauk reception billing counter during morning hours.",
+        status: "Open",
+        raisedBy: "centrehead.kilpauk@yaalhealth.com",
+        notes: [{ by: "Usha arun", text: "Happens on front desk billing terminal.", at: Date.now() - 3600 * 1000 * 3 }],
+      },
+      {
+        id: "PLK 001",
+        branchCode: "PLK",
+        branchName: "Pallikaranai",
+        requestType: "Gadget Request",
+        category: "Barcode Scanner",
+        quantity: 2,
+        priority: "Medium",
+        subject: "2x USB barcode scanners for lab & pharmacy",
+        description: "Need two handheld USB barcode scanners for Pallikaranai lab & pharmacy counter.",
+        status: "Clarification",
+        raisedBy: "centreheadpallikaranai@yaalhealth.com",
+        notes: [{ by: "Karthika", text: "USB wired scanners needed.", at: Date.now() - 3600 * 1000 * 12 }],
+      },
+      {
+        id: "TVM 001",
+        branchCode: "TVM",
+        branchName: "Thiruvanmiyur",
+        requestType: "IT Issue",
+        category: "Printer / Scanner",
+        quantity: 1,
+        priority: "Medium",
+        subject: "Lab printer paper sensor alert",
+        description: "Report printer at Thiruvanmiyur displayed paper sensor alert.",
+        status: "Resolved",
+        raisedBy: "centrehead.thiruvanmiyur@yaalhealth.com",
+        notes: [{ by: "Jenifer", text: "Sensor cleaned and verified.", at: Date.now() - 3600 * 1000 * 20 }],
+      },
+      {
+        id: "MYL 001",
+        branchCode: "MYL",
+        branchName: "Mylapore",
+        requestType: "Gadget Request",
+        category: "Keyboard / Mouse",
+        quantity: 2,
+        priority: "Low",
+        subject: "2x Wireless mice for counselling rooms",
+        description: "Replacement wireless mice for Mylapore counselling desks.",
+        status: "Open",
+        raisedBy: "centrehead.mylapore@yaalhealth.com",
+        notes: [],
+      },
+      {
+        id: "MDP 001",
+        branchCode: "MDP",
+        branchName: "Madipakkam",
+        requestType: "IT Issue",
+        category: "Software / Login",
+        quantity: 1,
+        priority: "High",
+        subject: "OPD queue display session timeout",
+        description: "OPD queue screen logs out on Madipakkam billing terminal.",
+        status: "Clarification",
+        raisedBy: "centrehead.madipakkam@yaalhealth.com",
+        notes: [{ by: "Rupa dharashini", text: "Shared desk ID with IT.", at: Date.now() - 3600 * 1000 * 6 }],
+      },
+    ];
+
+    const state = {
+      domain: "yaalhealth.com",
+      sessionUser: null,
+      activeTicketId: null,
+      cloudConfig: null,
+      branches: JSON.parse(JSON.stringify(DEFAULT_BRANCHES)),
+      users: JSON.parse(JSON.stringify(DEFAULT_USERS)),
+      tickets: JSON.parse(JSON.stringify(DEFAULT_TICKETS)),
+    };
+
+    // Display a non-blocking toast notification
+    function showToast(msg, type = "info") {
+      const wrap = document.getElementById("toast-container");
+      if (!wrap) return;
+      const styles = {
+        success: "bg-emerald-900 text-emerald-50 border-emerald-700",
+        error: "bg-rose-900 text-rose-50 border-rose-700",
+        info: "bg-slate-900 text-slate-50 border-slate-700",
+      };
+      const el = document.createElement("div");
+      el.className = `px-4 py-2.5 rounded-xl border shadow-lg text-xs font-medium pointer-events-auto transition-all duration-200 ${styles[type] || styles.info}`;
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => {
+        el.classList.add("opacity-0", "translate-y-1");
+        setTimeout(() => el.remove(), 200);
+      }, 2800);
+    }
+
+    // Escape HTML special characters for safe innerHTML rendering
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Sanitize CSV values and neutralize formula injection prefixes
+    function escapeCsv(val) {
+      const s = String(val ?? "").replace(/\r?\n/g, " ");
+      const safe = /^[=+\-@]/.test(s) ? `'${s}` : s;
+      return `"${safe.replace(/"/g, '""')}"`;
+    }
+
+    // Persist workspace state to browser localStorage
+    function saveLocalState() {
+      try {
+        localStorage.setItem(
+          LOCAL_STATE_KEY,
+          JSON.stringify({
+            domain: state.domain,
+            branches: state.branches,
+            users: state.users,
+            tickets: state.tickets,
+          })
+        );
+      } catch (err) {
+        console.warn("Local storage write skipped:", err);
+      }
+    }
+
+    // Restore workspace state from browser localStorage
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(LOCAL_STATE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed.domain) state.domain = parsed.domain;
+        if (Array.isArray(parsed.branches) && parsed.branches.length) state.branches = parsed.branches;
+        if (Array.isArray(parsed.users) && parsed.users.length) state.users = parsed.users;
+        if (Array.isArray(parsed.tickets)) state.tickets = parsed.tickets;
+      } catch (err) {
+        console.warn("Local storage read skipped:", err);
+      }
+    }
+
+    // Mount compressed #0f5e63 banner with fallback image chain & local file upload
+    function mountBanner(container) {
+      const tpl = document.getElementById("yaal-banner-template");
+      if (!container || !tpl) return;
+      container.innerHTML = "";
+      container.appendChild(tpl.content.cloneNode(true));
+
+      const img = container.querySelector("[data-banner-img]");
+      const fallback = container.querySelector("[data-banner-fallback]");
+      const fileInput = container.querySelector("[data-banner-file]");
+      if (!img || !fallback) return;
+
+      const chain = [
+        "./yaal%20banner_3.jpg",
+        "./yaal%20banner_2.jpg",
+        "./yaal%20banner.jpg",
+      ];
+      let idx = 0;
+
+      img.addEventListener("load", () => {
+        img.classList.remove("hidden");
+        fallback.classList.add("hidden");
+      });
+
+      img.addEventListener("error", () => {
+        idx += 1;
+        if (idx < chain.length) {
+          img.src = chain[idx];
+          return;
+        }
+        img.classList.add("hidden");
+        fallback.classList.remove("hidden");
+      });
+
+      fileInput?.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        img.src = url;
+        img.classList.remove("hidden");
+        fallback.classList.add("hidden");
+        showToast(`Loaded banner "${file.name}"`, "success");
+      });
+    }
+
+    mountBanner(document.getElementById("login-banner-mount"));
+    mountBanner(document.getElementById("workspace-banner-mount"));
+
+    // Toggle between Desktop View and Mobile Frame (390px)
+    const loginStage = document.getElementById("login-stage");
+    const wsStage = document.getElementById("workspace-stage");
+    const desktopBtn = document.getElementById("desktop-view-btn");
+    const mobileBtn = document.getElementById("mobile-view-btn");
+
+    function setFrameMode(mode) {
+      const isMobile = mode === "mobile";
+      loginStage?.classList.toggle("mobile-frame-active", isMobile);
+      wsStage?.classList.toggle("mobile-frame-active", isMobile);
+
+      if (isMobile) {
+        mobileBtn.className = "px-2.5 py-1.5 rounded-lg bg-white text-slate-900 text-xs font-semibold transition cursor-pointer";
+        desktopBtn.className = "px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition cursor-pointer";
+      } else {
+        desktopBtn.className = "px-2.5 py-1.5 rounded-lg bg-white text-slate-900 text-xs font-semibold transition cursor-pointer";
+        mobileBtn.className = "px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition cursor-pointer";
+      }
+    }
+
+    desktopBtn?.addEventListener("click", () => setFrameMode("desktop"));
+    mobileBtn?.addEventListener("click", () => setFrameMode("mobile"));
+
+    // Update Cloud DB status badges across topbar, login, and workspace
+    function updateCloudBadge() {
+      const badge = document.getElementById("topbar-cloud-badge");
+      const loginLabel = document.getElementById("login-cloud-label");
+      const wsSync = document.getElementById("ws-sync-status");
+
+      if (fsConnected && state.cloudConfig?.projectId) {
+        if (badge) {
+          badge.textContent = `Firestore: ${state.cloudConfig.projectId}`;
+          badge.className = "hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 shrink-0";
+        }
+        if (loginLabel) loginLabel.textContent = `Cloud DB: ${state.cloudConfig.projectId} (Live)`;
+        if (wsSync) wsSync.textContent = `Firestore Live (${state.cloudConfig.projectId})`;
+      } else if (state.cloudConfig?.projectId) {
+        if (badge) {
+          badge.textContent = `Local + ${state.cloudConfig.projectId}`;
+          badge.className = "hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-200 border border-amber-400/30 shrink-0";
+        }
+        if (loginLabel) loginLabel.textContent = `Cloud DB: ${state.cloudConfig.projectId} (Local)`;
+        if (wsSync) wsSync.textContent = `Local Fallback (${state.cloudConfig.projectId})`;
+      } else {
+        if (badge) {
+          badge.textContent = "Local Storage";
+          badge.className = "hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700 shrink-0";
+        }
+        if (loginLabel) loginLabel.textContent = "Cloud DB: Local Storage";
+        if (wsSync) wsSync.textContent = "Browser Local Storage";
+      }
+    }
+
+    // Firestore document sync helpers
+    async function syncBranchDoc(branch) {
+      if (!fsConnected || !fsDb) return;
+      try {
+        await setDoc(doc(fsDb, "artifacts", FIRESTORE_APP_ID, "public", "data", "branches", branch.code), branch, { merge: true });
+      } catch (err) {
+        console.warn("Firestore branch sync warning:", err);
+      }
+    }
+
+    async function syncUserDoc(userObj) {
+      if (!fsConnected || !fsDb) return;
+      try {
+        const key = encodeURIComponent(userObj.email.toLowerCase());
+        await setDoc(doc(fsDb, "artifacts", FIRESTORE_APP_ID, "public", "data", "authorized_users", key), userObj, { merge: true });
+      } catch (err) {
+        console.warn("Firestore user sync warning:", err);
+      }
+    }
+
+    async function syncTicketDoc(ticketObj) {
+      if (!fsConnected || !fsDb) return;
+      try {
+        const key = ticketObj.id.replace(/\s+/g, "_");
+        await setDoc(doc(fsDb, "artifacts", FIRESTORE_APP_ID, "public", "data", "tickets", key), ticketObj, { merge: true });
+      } catch (err) {
+        console.warn("Firestore ticket sync warning:", err);
+      }
+    }
+
+    // Subscribe to live Firestore updates when connected
+    function attachFirestoreListeners() {
+      if (!fsConnected || !fsDb) return;
+      onSnapshot(
+        collection(fsDb, "artifacts", FIRESTORE_APP_ID, "public", "data", "branches"),
+        (snap) => {
+          if (snap.empty) return;
+          state.branches = snap.docs.map((d) => d.data());
+          saveLocalState();
+          renderBranchSelects();
+          renderManageDrawerLists();
+          if (state.sessionUser) renderWorkspace();
+        },
+        (err) => console.warn("Branches snapshot error:", err)
+      );
+      onSnapshot(
+        collection(fsDb, "artifacts", FIRESTORE_APP_ID, "public", "data", "authorized_users"),
+        (snap) => {
+          if (snap.empty) return;
+          state.users = snap.docs.map((d) => d.data());
+          if (state.sessionUser) {
+            const refreshed = state.users.find((u) => u.email.toLowerCase() === state.sessionUser.email.toLowerCase());
+            if (refreshed) state.sessionUser = { ...refreshed };
+          }
+          saveLocalState();
+          renderManageDrawerLists();
+        },
+        (err) => console.warn("Users snapshot error:", err)
+      );
+      onSnapshot(
+        collection(fsDb, "artifacts", FIRESTORE_APP_ID, "public", "data", "tickets"),
+        (snap) => {
+          if (snap.empty) return;
+          state.tickets = snap.docs.map((d) => d.data());
+          saveLocalState();
+          if (state.sessionUser) renderWorkspace();
+        },
+        (err) => console.warn("Tickets snapshot error:", err)
+      );
+    }
+
+    // Initialize Firebase Auth & Firestore if credentials are supplied
+    async function connectFirestore(cfg) {
+      if (!cfg || !cfg.apiKey || !cfg.projectId) {
+        fsConnected = false;
+        fsDb = null;
+        updateCloudBadge();
+        return false;
+      }
+      try {
+        const fbApp = initializeApp(
+          {
+            apiKey: cfg.apiKey,
+            projectId: cfg.projectId,
+            authDomain: cfg.authDomain || `${cfg.projectId}.firebaseapp.com`,
+            appId: cfg.appId || FIRESTORE_APP_ID,
+          },
+          `branchflow_yaal_${Date.now()}`
+        );
+        const fbAuth = getAuth(fbApp);
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          await signInWithCustomToken(fbAuth, __initial_auth_token);
+        } else {
+          await signInAnonymously(fbAuth);
+        }
+        fsDb = getFirestore(fbApp);
+        fsConnected = true;
+        updateCloudBadge();
+        attachFirestoreListeners();
+        for (const b of state.branches) await syncBranchDoc(b);
+        for (const u of state.users) await syncUserDoc(u);
+        for (const t of state.tickets) await syncTicketDoc(t);
+        return true;
+      } catch (err) {
+        console.warn("Firestore connection failed; using localStorage:", err);
+        fsConnected = false;
+        fsDb = null;
+        updateCloudBadge();
+        return false;
+      }
+    }
+
+    // Role & Branch Access Helpers
+    function getRoleLabel(role) {
+      if (role === "it") return "IT User (Full Access)";
+      if (role === "admin") return "Admin User (Full Access)";
+      return "Branch User";
+    }
+
+    function getRoleBadgeStyle(role) {
+      if (role === "it") return "bg-teal-100 text-teal-900 border-teal-200";
+      if (role === "admin") return "bg-purple-100 text-purple-900 border-purple-200";
+      return "bg-slate-100 text-slate-700 border-slate-200";
+    }
+
+    function hasMultiBranchAccess(user) {
+      const r = user?.role || "branch";
+      return r === "it" || r === "admin";
+    }
+
+    function getBranchByCode(code) {
+      return state.branches.find((b) => b.code === code) || {
+        code: code || "KLP",
+        name: code || "Kilpauk",
+        location: "Chennai",
+        email: `${String(code || "klp").toLowerCase()}@${state.domain}`,
+        counter: 0,
+      };
+    }
+
+    function getNextTicketId(branchCode) {
+      const code = (branchCode || "KLP").toUpperCase();
+      const bObj = getBranchByCode(code);
+      const maxExisting = state.tickets
+        .filter((t) => t.branchCode === code)
+        .reduce((max, t) => {
+          const n = parseInt(String(t.id || "").split(/\s+/)[1] || "0", 10);
+          return Math.max(max, Number.isNaN(n) ? 0 : n);
+        }, Number(bObj.counter || 0));
+      return `${code} ${String(maxExisting + 1).padStart(3, "0")}`;
+    }
+
+    // Branch Users are strictly locked to their assigned branch; Admin & IT see all branches
+    function getScopedTickets() {
+      const user = state.sessionUser;
+      if (!user) return [];
+      if (hasMultiBranchAccess(user)) return state.tickets;
+      return state.tickets.filter((t) => t.branchCode === user.branchCode);
+    }
+
+    function getEffectiveTargetBranchCode() {
+      const user = state.sessionUser;
+      if (!user) return "KLP";
+      if (hasMultiBranchAccess(user)) {
+        return document.getElementById("raise-branch-select")?.value || state.branches[0]?.code || "KLP";
+      }
+      return user.branchCode;
+    }
+
+    function statusBadge(status) {
+      if (status === "Resolved") return "bg-emerald-100 text-emerald-800 border-emerald-200";
+      if (status === "Clarification") return "bg-indigo-100 text-indigo-800 border-indigo-200";
+      return "bg-amber-100 text-amber-800 border-amber-200";
+    }
+
+    function renderBranchSelects() {
+      const opts = state.branches
+        .map((b) => `<option value="${escapeHtml(b.code)}">${escapeHtml(b.code)} - ${escapeHtml(b.name)}</option>`)
+        .join("");
+
+      const newUserBranchSel = document.getElementById("new-user-branch");
+      if (newUserBranchSel) {
+        const prev = newUserBranchSel.value;
+        newUserBranchSel.innerHTML = opts;
+        if (prev && state.branches.some((b) => b.code === prev)) newUserBranchSel.value = prev;
+      }
+
+      const raiseBranchSel = document.getElementById("raise-branch-select");
+      if (raiseBranchSel) {
+        const prevR = raiseBranchSel.value;
+        raiseBranchSel.innerHTML = opts;
+        if (prevR && state.branches.some((b) => b.code === prevR)) raiseBranchSel.value = prevR;
+      }
+
+      const filterBranchSel = document.getElementById("ticket-branch-filter");
+      if (filterBranchSel) {
+        const prevF = filterBranchSel.value || "ALL";
+        filterBranchSel.innerHTML = `<option value="ALL">All Branches</option>${opts}`;
+        filterBranchSel.value = prevF;
+      }
+    }
+
+    // Render authenticated workspace with strict branch and role gating
+    function renderWorkspace() {
+      const user = state.sessionUser;
+      if (!user) return;
+
+      const role = user.role || "branch";
+      const multi = hasMultiBranchAccess(user);
+      const activeBranchCode = getEffectiveTargetBranchCode();
+      const branch = getBranchByCode(activeBranchCode);
+      const nextId = getNextTicketId(activeBranchCode);
+      const scopedAll = getScopedTickets();
+
+      document.getElementById("ws-user-name").textContent = user.name;
+      document.getElementById("ws-user-email").textContent = user.email;
+      document.getElementById("ws-branch-scope").textContent = multi
+        ? `All Branches (${branch.code} - ${branch.name})`
+        : `${branch.name} (${user.branchCode})`;
+      document.getElementById("ws-branch-detail").textContent = multi
+        ? `${getRoleLabel(role)} • Multi-branch access`
+        : `${branch.location || "Chennai"} • Locked to ${user.branchCode}`;
+      document.getElementById("ws-user-role").textContent = getRoleLabel(role);
+      document.getElementById("ws-domain-label").textContent = state.domain;
+      document.getElementById("ws-next-ticket-id").textContent = nextId;
+
+      // Branch users cannot add users or assign roles
+      document.getElementById("ws-manage-btn")?.classList.toggle("hidden", !multi);
+      document.getElementById("it-branch-override-wrap")?.classList.toggle("hidden", !multi);
+      document.getElementById("ticket-branch-filter")?.classList.toggle("hidden", !multi);
+
+      document.getElementById("form-branch-label").textContent = `${branch.code} - ${branch.name}`;
+      document.getElementById("form-next-id-badge").textContent = nextId;
+      updateCloudBadge();
+
+      document.getElementById("kpi-open").textContent = scopedAll.filter((t) => t.status === "Open").length;
+      document.getElementById("kpi-clarify").textContent = scopedAll.filter((t) => t.status === "Clarification").length;
+      document.getElementById("kpi-gadgets").textContent = scopedAll.filter((t) => t.requestType === "Gadget Request").length;
+      document.getElementById("kpi-resolved").textContent = scopedAll.filter((t) => t.status === "Resolved").length;
+
+      const q = (document.getElementById("ticket-search")?.value || "").trim().toLowerCase();
+      const bFilter = multi ? (document.getElementById("ticket-branch-filter")?.value || "ALL") : user.branchCode;
+      const typeFilter = document.getElementById("ticket-type-filter")?.value || "ALL";
+      const statusFilter = document.getElementById("ticket-status-filter")?.value || "ALL";
+
+      const visible = scopedAll.filter((t) => {
+        if (bFilter !== "ALL" && t.branchCode !== bFilter) return false;
+        if (typeFilter !== "ALL" && t.requestType !== typeFilter) return false;
+        if (statusFilter !== "ALL" && t.status !== statusFilter) return false;
+        if (q) {
+          const notesStr = (t.notes || []).map((n) => n.text).join(" ");
+          const hay = `${t.id} ${t.branchCode} ${t.branchName} ${t.subject} ${t.description} ${t.category} ${notesStr}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const listEl = document.getElementById("tickets-list");
+      const emptyEl = document.getElementById("tickets-empty-state");
+
+      if (!visible.length) {
+        listEl.innerHTML = "";
+        emptyEl.classList.remove("hidden");
+        return;
+      }
+
+      emptyEl.classList.add("hidden");
+      listEl.innerHTML = visible
+        .map((t) => {
+          const typePill =
+            t.requestType === "Gadget Request"
+              ? "bg-purple-100 text-purple-800 border-purple-200"
+              : "bg-slate-100 text-slate-700 border-slate-200";
+          const latestNote = t.notes && t.notes.length ? t.notes[t.notes.length - 1] : null;
+          return `
+            <article class="p-4 rounded-2xl bg-white border border-slate-200/90 hover:border-[#0f5e63] shadow-xs transition space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                  <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-mono text-xs font-bold">${escapeHtml(t.id)}</span>
+                  <span class="px-2.5 py-0.5 rounded-full border text-xs font-semibold ${statusBadge(t.status)}">${escapeHtml(t.status)}</span>
+                  <span class="px-2.5 py-0.5 rounded-full border text-xs font-medium ${typePill}">${escapeHtml(t.requestType)}</span>
+                  <span class="text-xs text-slate-500">${escapeHtml(t.category)} • Qty ${Number(t.quantity || 1)}</span>
+                </div>
+                <span class="text-xs text-slate-500 font-medium">${escapeHtml(t.branchCode)} - ${escapeHtml(t.branchName)} • ${escapeHtml(t.priority)}</span>
+              </div>
+
+              <div>
+                <h3 class="text-sm sm:text-base font-bold text-slate-900">${escapeHtml(t.subject)}</h3>
+                <p class="text-xs sm:text-sm text-slate-600 mt-0.5">${escapeHtml(t.description)}</p>
+              </div>
+
+              ${
+                latestNote
+                  ? `<div class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/70 text-xs text-slate-700">
+                      <span class="font-semibold text-slate-900">${escapeHtml(latestNote.by)}:</span> ${escapeHtml(latestNote.text)}
+                    </div>`
+                  : ""
+              }
+
+              <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span class="text-slate-400">Raised by ${escapeHtml(t.raisedBy)}</span>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-update-id="${escapeHtml(t.id)}"
+                    class="update-ticket-btn px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold transition cursor-pointer">
+                    Clarify / Update
+                  </button>
+                  ${
+                    t.status !== "Resolved"
+                      ? `<button type="button" data-resolve-id="${escapeHtml(t.id)}"
+                          class="resolve-ticket-btn px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition cursor-pointer">
+                          Resolve
+                        </button>`
+                      : ""
+                  }
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+
+      document.querySelectorAll(".update-ticket-btn").forEach((btn) => {
+        btn.addEventListener("click", () => openTicketModal(btn.dataset.updateId));
+      });
+      document.querySelectorAll(".resolve-ticket-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const t = state.tickets.find((x) => x.id === btn.dataset.resolveId);
+          if (!t) return;
+          t.status = "Resolved";
+          t.notes = t.notes || [];
+          t.notes.push({ by: user.name, text: "Marked as Resolved.", at: Date.now() });
+          saveLocalState();
+          renderWorkspace();
+          await syncTicketDoc(t);
+          showToast(`${t.id} marked as Resolved`, "success");
+        });
+      });
+    }
+
+    // Switch between Sign-In view and Authenticated Workspace view
+    function enterWorkspace(user) {
+      state.sessionUser = { ...user };
+      document.getElementById("login-view").classList.add("hidden");
+      document.getElementById("workspace-view").classList.remove("hidden");
+      document.getElementById("topbar-signout-btn").classList.remove("hidden");
+      renderBranchSelects();
+      renderWorkspace();
+    }
+
+    function leaveWorkspace() {
+      state.sessionUser = null;
+      document.getElementById("workspace-view").classList.add("hidden");
+      document.getElementById("topbar-signout-btn").classList.add("hidden");
+      document.getElementById("login-view").classList.remove("hidden");
+      document.getElementById("login-password").value = "";
+    }
+
+    // Authenticate user by username or email + domain + password
+    const loginForm = document.getElementById("portal-login-form");
+    const loginError = document.getElementById("login-error");
+
+    loginForm?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const rawId = (document.getElementById("login-identifier").value || "").trim().toLowerCase();
+      const domain = (document.getElementById("login-domain").value || "yaalhealth.com").trim().toLowerCase().replace(/^@/, "") || "yaalhealth.com";
+      const pw = document.getElementById("login-password").value || "";
+
+      state.domain = domain;
+      document.getElementById("topbar-domain").textContent = domain;
+
+      const candidateEmail = rawId.includes("@") ? rawId : `${rawId}@${domain}`;
+      const matched = state.users.find(
+        (u) =>
+          u.email.toLowerCase() === candidateEmail ||
+          u.email.toLowerCase() === rawId ||
+          u.name.toLowerCase() === rawId
+      );
+
+      if (!matched || matched.password !== pw) {
+        loginError.textContent = "Invalid username/email or password. Please verify your credentials.";
+        loginError.classList.remove("hidden");
+        return;
+      }
+
+      loginError.classList.add("hidden");
+      saveLocalState();
+      enterWorkspace(matched);
+      showToast(`Signed in as ${matched.name}`, "success");
+    });
+
+    document.getElementById("ws-signout-btn")?.addEventListener("click", () => {
+      leaveWorkspace();
+      showToast("Signed out", "info");
+    });
+    document.getElementById("topbar-signout-btn")?.addEventListener("click", () => {
+      leaveWorkspace();
+      showToast("Signed out", "info");
+    });
+
+    // Self-Service Change Password Modal (All Signed-In Users)
+    const cpModal = document.getElementById("change-password-modal");
+    const cpError = document.getElementById("cp-error");
+
+    function openChangePasswordModal() {
+      if (!state.sessionUser) return;
+      document.getElementById("cp-account-subtitle").textContent = `Account: ${state.sessionUser.email}`;
+      document.getElementById("change-password-form").reset();
+      cpError.classList.add("hidden");
+      cpModal.classList.remove("hidden");
+    }
+
+    function closeChangePasswordModal() {
+      cpModal.classList.add("hidden");
+      cpError.classList.add("hidden");
+    }
+
+    document.getElementById("change-password-btn")?.addEventListener("click", openChangePasswordModal);
+    document.getElementById("close-cp-modal")?.addEventListener("click", closeChangePasswordModal);
+    document.getElementById("cancel-cp-modal")?.addEventListener("click", closeChangePasswordModal);
+
+    document.getElementById("change-password-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!state.sessionUser) return;
+
+      const currentPw = document.getElementById("cp-current-pw").value || "";
+      const newPw = (document.getElementById("cp-new-pw").value || "").trim();
+      const confirmPw = (document.getElementById("cp-confirm-pw").value || "").trim();
+
+      const accountIdx = state.users.findIndex((u) => u.email.toLowerCase() === state.sessionUser.email.toLowerCase());
+      const storedPw = accountIdx >= 0 ? state.users[accountIdx].password : state.sessionUser.password;
+
+      if (currentPw !== storedPw) {
+        cpError.textContent = "Current password is incorrect.";
+        cpError.classList.remove("hidden");
+        return;
+      }
+      if (newPw.length < 6) {
+        cpError.textContent = "New password must be at least 6 characters long.";
+        cpError.classList.remove("hidden");
+        return;
+      }
+      if (newPw !== confirmPw) {
+        cpError.textContent = "New password and confirmation do not match.";
+        cpError.classList.remove("hidden");
+        return;
+      }
+
+      cpError.classList.add("hidden");
+      const updatedUser = {
+        ...(accountIdx >= 0 ? state.users[accountIdx] : state.sessionUser),
+        password: newPw,
+      };
+      if (accountIdx >= 0) state.users[accountIdx] = updatedUser;
+      else state.users.push(updatedUser);
+      state.sessionUser = { ...updatedUser };
+
+      saveLocalState();
+      await syncUserDoc(updatedUser);
+      closeChangePasswordModal();
+      showToast("Password updated successfully", "success");
+    });
+
+    // Raise Ticket / Gadget Request Handler
+    document.getElementById("raise-ticket-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const user = state.sessionUser;
+      if (!user) return;
+
+      const targetCode = getEffectiveTargetBranchCode();
+      const branch = getBranchByCode(targetCode);
+      const nextId = getNextTicketId(targetCode);
+      const seq = parseInt(nextId.split(/\s+/)[1] || "1", 10);
+      branch.counter = Math.max(Number(branch.counter || 0), seq);
+
+      const ticket = {
+        id: nextId,
+        branchCode: branch.code,
+        branchName: branch.name,
+        requestType: document.getElementById("req-type").value,
+        category: document.getElementById("req-category").value,
+        quantity: Math.max(1, parseInt(document.getElementById("req-qty").value || "1", 10)),
+        priority: document.getElementById("req-priority").value,
+        subject: document.getElementById("req-subject").value.trim(),
+        description: document.getElementById("req-desc").value.trim(),
+        status: "Open",
+        raisedBy: user.email,
+        notes: [],
+      };
+
+      state.tickets.unshift(ticket);
+      e.target.reset();
+      document.getElementById("req-qty").value = "1";
+      saveLocalState();
+      renderWorkspace();
+      await syncBranchDoc(branch);
+      await syncTicketDoc(ticket);
+      showToast(`Created ${ticket.id} for ${branch.code} - ${branch.name}`, "success");
+    });
+
+    document.getElementById("raise-branch-select")?.addEventListener("change", renderWorkspace);
+    ["ticket-search", "ticket-branch-filter", "ticket-type-filter", "ticket-status-filter"].forEach((id) => {
+      const ctrl = document.getElementById(id);
+      ctrl?.addEventListener("input", renderWorkspace);
+      ctrl?.addEventListener("change", renderWorkspace);
+    });
+
+    // Ticket Clarification / Status / Resolution Modal
+    const actionModal = document.getElementById("ticket-action-modal");
+
+    function openTicketModal(ticketId) {
+      const t = state.tickets.find((item) => item.id === ticketId);
+      if (!t) return;
+      state.activeTicketId = ticketId;
+      document.getElementById("action-ticket-id").textContent = t.id;
+      document.getElementById("action-ticket-subject").textContent = t.subject;
+      document.getElementById("action-ticket-desc").textContent = t.description;
+      document.getElementById("action-status-select").value = t.status;
+      document.getElementById("action-note-input").value = "";
+
+      const notesEl = document.getElementById("action-notes-list");
+      const notes = t.notes || [];
+      notesEl.innerHTML = notes.length
+        ? notes
+            .map(
+              (n) => `<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70 text-xs"><span class="font-semibold text-slate-800">${escapeHtml(n.by)}:</span> ${escapeHtml(n.text)}</div>`
+            )
+            .join("")
+        : `<p class="text-xs text-slate-400">No notes yet.</p>`;
+
+      actionModal.classList.remove("hidden");
+    }
+
+    function closeTicketModal() {
+      actionModal.classList.add("hidden");
+      state.activeTicketId = null;
+    }
+
+    document.getElementById("close-action-modal")?.addEventListener("click", closeTicketModal);
+    document.getElementById("cancel-action-modal")?.addEventListener("click", closeTicketModal);
+
+    document.getElementById("ticket-action-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const t = state.tickets.find((item) => item.id === state.activeTicketId);
+      if (!t || !state.sessionUser) return;
+      const nextStatus = document.getElementById("action-status-select").value;
+      const noteText = (document.getElementById("action-note-input").value || "").trim();
+
+      t.status = nextStatus;
+      if (noteText) {
+        t.notes = t.notes || [];
+        t.notes.push({ by: state.sessionUser.name, text: noteText, at: Date.now() });
+      }
+
+      saveLocalState();
+      renderWorkspace();
+      closeTicketModal();
+      await syncTicketDoc(t);
+      showToast(`Updated ${t.id} (${nextStatus})`, "success");
+    });
+
+    // Branch & User Provisioning Modal (Admin & IT Users Only)
+    const manageModal = document.getElementById("manage-drawer-modal");
+    const newUserRoleSelect = document.getElementById("new-user-role");
+    const newUserBranchField = document.getElementById("new-user-branch-field");
+    const newUserBranchSelect = document.getElementById("new-user-branch");
+
+    function syncNewUserRoleUI() {
+      const selected = newUserRoleSelect?.value || "branch";
+      const isBranch = selected === "branch";
+      newUserBranchField?.classList.toggle("hidden", !isBranch);
+      if (newUserBranchSelect) newUserBranchSelect.required = isBranch;
+    }
+
+    newUserRoleSelect?.addEventListener("change", syncNewUserRoleUI);
+
+    function renderManageDrawerLists() {
+      document.getElementById("drawer-branch-count").textContent = state.branches.length;
+      document.getElementById("drawer-user-count").textContent = state.users.length;
+
+      document.getElementById("drawer-branches-list").innerHTML = state.branches
+        .map(
+          (b) => `
+          <div class="py-2 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-bold text-slate-900 truncate">${escapeHtml(b.code)} - ${escapeHtml(b.name)}</div>
+              <div class="text-[11px] text-slate-500 truncate">${escapeHtml(b.location || "Chennai")}</div>
+            </div>
+            <span class="font-mono text-[11px] text-[#0f5e63] font-semibold shrink-0">${getNextTicketId(b.code)}</span>
+          </div>
+        `
+        )
+        .join("");
+
+      document.getElementById("drawer-users-list").innerHTML = state.users
+        .map(
+          (u) => `
+          <div class="py-2 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-bold text-slate-900 truncate">${escapeHtml(u.name)}</span>
+                <span class="px-2 py-0.5 rounded-full border text-[10px] font-semibold ${getRoleBadgeStyle(u.role)}">${escapeHtml(getRoleLabel(u.role))}</span>
+              </div>
+              <div class="text-[11px] text-slate-500 truncate">${escapeHtml(u.email)}</div>
+            </div>
+            <span class="px-2 py-0.5 rounded-md bg-slate-100 font-mono text-[11px] font-bold text-slate-700 shrink-0">${escapeHtml(u.branchCode)}</span>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    document.getElementById("ws-manage-btn")?.addEventListener("click", () => {
+      if (!hasMultiBranchAccess(state.sessionUser)) {
+        showToast("Only Admin or IT users can add users or assign roles", "error");
+        return;
+      }
+      renderBranchSelects();
+      syncNewUserRoleUI();
+      renderManageDrawerLists();
+      manageModal.classList.remove("hidden");
+    });
+
+    document.getElementById("close-manage-modal")?.addEventListener("click", () => manageModal.classList.add("hidden"));
+    manageModal?.addEventListener("click", (e) => {
+      if (e.target === manageModal) manageModal.classList.add("hidden");
+    });
+
+    document.getElementById("add-branch-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!hasMultiBranchAccess(state.sessionUser)) return;
+      const code = (document.getElementById("new-branch-code").value || "").trim().toUpperCase();
+      const name = (document.getElementById("new-branch-name").value || "").trim();
+      const location = (document.getElementById("new-branch-location").value || "").trim();
+      if (!code || !name) return;
+
+      const branchObj = {
+        code,
+        name,
+        location: location || `${name}, Chennai`,
+        email: `centrehead.${name.toLowerCase().replace(/[^a-z0-9]+/g, "")}@${state.domain}`,
+        counter: 0,
+      };
+      const idx = state.branches.findIndex((b) => b.code === code);
+      if (idx >= 0) state.branches[idx] = branchObj;
+      else state.branches.push(branchObj);
+
+      e.target.reset();
+      saveLocalState();
+      renderBranchSelects();
+      renderManageDrawerLists();
+      renderWorkspace();
+      await syncBranchDoc(branchObj);
+      showToast(`Saved branch ${code} - ${name}`, "success");
+    });
+
+    document.getElementById("add-branch-user-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!hasMultiBranchAccess(state.sessionUser)) {
+        showToast("Branch users cannot add users or assign roles", "error");
+        return;
+      }
+
+      const name = (document.getElementById("new-user-name").value || "").trim();
+      const rawId = (document.getElementById("new-user-identifier").value || "").trim().toLowerCase();
+      const role = newUserRoleSelect?.value || "branch";
+      const branchCode = role === "branch" ? (newUserBranchSelect?.value || "KLP").toUpperCase() : "ALL";
+      const rawPw = (document.getElementById("new-user-password").value || "").trim();
+      const password = rawPw || "yaal123";
+      if (!name || !rawId) return;
+
+      const email = rawId.includes("@") ? rawId : `${rawId}@${state.domain}`;
+      const userObj = { name, email, password, role, branchCode };
+      const idx = state.users.findIndex((u) => u.email.toLowerCase() === email);
+      if (idx >= 0) state.users[idx] = userObj;
+      else state.users.push(userObj);
+
+      e.target.reset();
+      if (newUserRoleSelect) newUserRoleSelect.value = "branch";
+      syncNewUserRoleUI();
+      saveLocalState();
+      renderManageDrawerLists();
+      await syncUserDoc(userObj);
+      showToast(`Saved ${name} (${getRoleLabel(role)})`, "success");
+    });
+
+    // Export visible/scoped tickets to UTF-8 CSV
+    document.getElementById("export-csv-btn")?.addEventListener("click", () => {
+      const rows = getScopedTickets();
+      if (!rows.length) {
+        showToast("No tickets to export", "error");
+        return;
+      }
+      const headers = ["Ticket ID", "Branch Code", "Branch Name", "Type", "Category", "Qty", "Priority", "Status", "Subject", "Description", "Raised By"];
+      const csv = [
+        headers.map(escapeCsv).join(","),
+        ...rows.map((t) =>
+          [t.id, t.branchCode, t.branchName, t.requestType, t.category, t.quantity, t.priority, t.status, t.subject, t.description, t.raisedBy]
+            .map(escapeCsv)
+            .join(",")
+        ),
+      ].join("\r\n");
+
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `yaal-branchflow-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`Exported ${rows.length} ticket(s) to CSV`, "success");
+    });
+
+    // Cloud DB Setup Modal (localStorage + Firestore sync)
+    const cloudModal = document.getElementById("cloud-db-modal");
+    const cloudJsonInput = document.getElementById("cloud-json-input");
+    const cloudProjectInput = document.getElementById("cloud-project-input");
+    const cloudKeyInput = document.getElementById("cloud-key-input");
+    const cloudAuthInput = document.getElementById("cloud-auth-domain-input");
+    const cloudAppInput = document.getElementById("cloud-app-id-input");
+
+    const openCloud = () => cloudModal.classList.remove("hidden");
+    const closeCloud = () => cloudModal.classList.add("hidden");
+
+    document.getElementById("open-cloud-modal-btn")?.addEventListener("click", openCloud);
+    document.getElementById("login-cloud-btn")?.addEventListener("click", openCloud);
+    document.getElementById("close-cloud-db-modal")?.addEventListener("click", closeCloud);
+    document.getElementById("cancel-cloud-db-btn")?.addEventListener("click", closeCloud);
+
+    cloudJsonInput?.addEventListener("input", () => {
+      try {
+        const parsed = JSON.parse(cloudJsonInput.value.trim());
+        if (parsed.projectId) cloudProjectInput.value = parsed.projectId;
+        if (parsed.apiKey) cloudKeyInput.value = parsed.apiKey;
+        if (parsed.authDomain) cloudAuthInput.value = parsed.authDomain;
+        if (parsed.appId) cloudAppInput.value = parsed.appId;
+      } catch (_) {}
+    });
+
+    document.getElementById("cloud-db-form")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      let fromJson = {};
+      const rawJson = (cloudJsonInput.value || "").trim();
+      if (rawJson) {
+        try {
+          fromJson = JSON.parse(rawJson);
+        } catch (_) {}
+      }
+
+      const cfg = {
+        projectId: (cloudProjectInput.value || fromJson.projectId || "").trim(),
+        apiKey: (cloudKeyInput.value || fromJson.apiKey || "").trim(),
+        authDomain: (cloudAuthInput.value || fromJson.authDomain || "").trim(),
+        appId: (cloudAppInput.value || fromJson.appId || "").trim(),
+      };
+
+      state.cloudConfig = cfg;
+      try {
+        localStorage.setItem(LOCAL_CLOUD_KEY, JSON.stringify(cfg));
+      } catch (_) {}
+
+      const live = await connectFirestore(cfg);
+      closeCloud();
+      showToast(
+        live ? `Connected & synced with Firestore (${cfg.projectId})` : "Saved Cloud DB config in localStorage",
+        live ? "success" : "info"
+      );
+    });
+
+    document.getElementById("clear-cloud-db-btn")?.addEventListener("click", () => {
+      state.cloudConfig = null;
+      fsConnected = false;
+      fsDb = null;
+      try {
+        localStorage.removeItem(LOCAL_CLOUD_KEY);
+      } catch (_) {}
+      cloudJsonInput.value = "";
+      cloudProjectInput.value = "";
+      cloudKeyInput.value = "";
+      cloudAuthInput.value = "";
+      cloudAppInput.value = "";
+      updateCloudBadge();
+      showToast("Cleared saved Cloud DB config", "info");
+    });
+
+    // Boot application state and saved/environment Cloud DB config
+    (async function boot() {
+      loadLocalState();
+      document.getElementById("login-domain").value = state.domain;
+      document.getElementById("topbar-domain").textContent = state.domain;
+      renderBranchSelects();
+      syncNewUserRoleUI();
+
+      try {
+        const rawCloud = localStorage.getItem(LOCAL_CLOUD_KEY);
+        if (rawCloud) {
+          const cfg = JSON.parse(rawCloud);
+          if (cfg && (cfg.projectId || cfg.apiKey)) {
+            state.cloudConfig = cfg;
+            if (cfg.projectId) cloudProjectInput.value = cfg.projectId;
+            if (cfg.apiKey) cloudKeyInput.value = cfg.apiKey;
+            if (cfg.authDomain) cloudAuthInput.value = cfg.authDomain;
+            if (cfg.appId) cloudAppInput.value = cfg.appId;
+            cloudJsonInput.value = JSON.stringify(cfg, null, 2);
+            await connectFirestore(cfg);
+          }
+        } else if (typeof __firebase_config !== "undefined" && __firebase_config) {
+          const envCfg = typeof __firebase_config === "string" ? JSON.parse(__firebase_config) : __firebase_config;
+          if (envCfg && envCfg.projectId && envCfg.apiKey) {
+            state.cloudConfig = envCfg;
+            await connectFirestore(envCfg);
+          }
+        }
+      } catch (err) {
+        console.warn("Initial cloud config skipped:", err);
+      }
+
+      updateCloudBadge();
+    })();
+  </script>
+</body>
+</html>
